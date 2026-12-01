@@ -7,4 +7,5 @@ mbs_backend_pkgs:
   - python3-vine < 5.0.0
   - python3-pungi >= 4.2.3
   - python3-qpid-proton
-
+  - python3-snappy
+  - python3-kafka

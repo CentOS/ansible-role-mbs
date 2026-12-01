@@ -30,11 +30,14 @@
 
 - name: copy app configuration
   ansible.builtin.template:
-    src: mbs/config.py.j2
-    dest: /etc/module-build-service/config.py
+    src: "mbs/{{ item }}.j2"
+    dest: "/etc/module-build-service/{{ item }}"
     owner: root
     group: fedmsg
     mode: 0644
+  with_items:
+    - config.py
+    - kafka.py
   notify:
     - Restart apache
     - Restart fedmsg-hub
@@ -93,6 +96,7 @@
   when: mbs_config_messaging == 'umb'
   tags:
     - umb
+    - tls
 
 - name: create /var/cache/fedmsg/ directory for krb ccache
   ansible.builtin.file:
@@ -131,7 +135,14 @@
     name: mbs-poller
     enabled: yes
     state: started
-  
+ 
+- name: Start and enable mbs-consumer service
+  ansible.builtin.systemd:
+    name: mbs-consumer
+    state: started
+    enabled: True
+  when: mbs_config_messaging == 'kafka'
+    
 - name: Populate the service facts to detect if there are MBS workers to disable
   service_facts: {}
 

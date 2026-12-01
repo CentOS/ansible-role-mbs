@@ -42,8 +42,13 @@ mbs_config_database_url: postgresql://{{ mbs_postgres_username }}:{{ mbs_postgre
 mbs_config_system: koji
 mbs_config_koji_profile: koji
 
-# which message bus to use (we support fedmsg - legacy - or umb)
+# which message bus to use (
+# we support:
+#  - fedmsg - legacy 
+#  - umb - legacy too now
+#  - kafka
 mbs_config_messaging: fedmsg
+
 # common settings for fedmsg/umb
 # for fedmsg, something like ['org.centos.prod'] , Fedora messaging style
 # for umb, something like '/queue/Consumer.<service_account>.<env>.VirtualTopic.eng', see with umb admin
@@ -61,6 +66,18 @@ mbs_umb_services:
 mbs_umb_client_crt: my-stomp-umb.crt
 mbs_umb_client_key: my-stomp-umb.key
 mbs_umb_stomp_uri: umb.my-domain.com:61612
+
+# kafka settings
+mbs_kafka_bootstrap_servers: 
+  - example.host1:9096 
+  - example.host2:9096
+mbs_kafka_sasl_username: your-kafka-user
+mbs_kafka_sasl_password: your-kafka-user-pass
+mbs_kafka_client_id: mbs-centos
+mbs_kafka_consumer_group_id: mbs-centos
+mbs_kafka_subtopic_koji: streamkoji  # the one where koji will send, concat from mbs_config_messaging_topic_prefix (list, mostly 'eng')
+mbs_kafka_subtopic_mbs: streammbs    # the one use only for/by mbs itself
+
 
 mbs_config_koji_file: /etc/module-build-service/koji.conf
 mbs_config_arches:

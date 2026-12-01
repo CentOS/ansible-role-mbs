@@ -1,0 +1,63 @@
+# This file is maintained in Ansible and will be overwritten.
+# Do not edit locally.
+
+# -*- coding: utf-8 -*-
+# SPDX-License-Identifier: MIT
+"""Kafka topic subscriptions and JSONPath mappings to normalized MBS events."""
+
+from __future__ import absolute_import
+
+from module_build_service.common import conf
+
+topic_prefixes = [prefix.rstrip(".") for prefix in conf.messaging_topic_prefix]
+
+services = [
+    "{{ mbs_kafka_subtopic_koji}}.build.building",
+    "{{ mbs_kafka_subtopic_koji}}.build.complete",
+    "{{ mbs_kafka_subtopic_koji}}.build.deleted",
+    "{{ mbs_kafka_subtopic_koji}}.build.failed",
+    "{{ mbs_kafka_subtopic_koji}}.build.canceled",
+    "{{ mbs_kafka_subtopic_koji}}.build.tag",
+    "{{ mbs_kafka_subtopic_koji}}.repo.done",
+    "{{ mbs_kafka_subtopic_mbs }}.module.state.change",
+]
+
+# The receiver must supply {topic, headers, body}, with JSON decoded in body.
+message_mapping = {
+    "koji_build_change": {
+        "matches": [
+            prefix + ".{{ mbs_kafka_subtopic_koji}}.build." + state
+            for prefix in topic_prefixes
+            for state in ("building", "complete", "deleted", "failed", "canceled")
+        ],
+        "topic": "topic",
+        "msg_id": "headers.message-id",
+        "task_id": "body.info.task_id",
+        "build_new_state": "body.new",
+        "build_name": "body.info.name",
+        "build_version": "body.info.version",
+        "build_release": "body.info.release",
+        "module_build_id": None,
+        "state_reason": None,
+    },
+    "koji_tag_change": {
+        "matches": [prefix + ".{{ mbs_kafka_subtopic_koji}}.build.tag" for prefix in topic_prefixes],
+        "topic": "topic",
+        "msg_id": "headers.message-id",
+        "tag_name": "body.tag.name",
+        "build_nvr": "body.build.nvr",
+    },
+    "koji_repo_change": {
+        "matches": [prefix + ".{{ mbs_kafka_subtopic_koji}}.repo.done" for prefix in topic_prefixes],
+        "topic": "topic",
+        "msg_id": "headers.message-id",
+        "tag_name": "body.repo.tag_name",
+    },
+    "mbs_module_state_change": {
+        "matches": [prefix + ".{{ mbs_kafka_subtopic_mbs }}.module.state.change" for prefix in topic_prefixes],
+        "topic": "topic",
+        "msg_id": "headers.message-id",
+        "module_build_id": "body.id",
+        "module_build_state": "body.state",
+    },
+}
