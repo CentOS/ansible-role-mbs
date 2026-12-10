@@ -77,7 +77,7 @@ mbs_kafka_client_id: mbs-centos
 mbs_kafka_consumer_group_id: mbs-centos
 mbs_kafka_subtopic_koji: streamkoji  # the one where koji will send, concat from mbs_config_messaging_topic_prefix (list, mostly 'eng')
 mbs_kafka_subtopic_mbs: streammbs    # the one use only for/by mbs itself
-
+mbs_kafka_dest_suffix: eng.streammbs # usually concat of main mbs_config_messaging_topic_prefix and mbs_kafka_subtopic_mbs
 
 mbs_config_koji_file: /etc/module-build-service/koji.conf
 mbs_config_arches:

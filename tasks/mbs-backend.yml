@@ -108,16 +108,14 @@
   
 - name: Add the systemd service files
   ansible.builtin.template:
-    src: "{{ item.src }}"
-    dest: "{{ item.dest }}"
+    src: "mbs/{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
     owner: root
     group: root
     mode: "0644"
   with_items:
-    - src: mbs/mbs-worker@.service.j2
-      dest: /etc/systemd/system/mbs-worker@.service
-    - src: mbs/mbs-poller.service.j2
-      dest: /etc/systemd/system/mbs-poller.service
+    - mbs-worker@.service
+    - mbs-poller.service
   notify:
     - Restart mbs poller
     - Restart mbs workers
@@ -132,6 +130,7 @@
   
 - name: Start and enable mbs-poller service
   ansible.builtin.systemd:
+    daemon_reload: yes
     name: mbs-poller
     enabled: yes
     state: started

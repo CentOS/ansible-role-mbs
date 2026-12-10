@@ -8,6 +8,8 @@ Restart=always
 RestartSec=1
 User=fedmsg
 Group=fedmsg
+RuntimeDirectory=fedmsg
+RuntimeDirectoryMode=0755
 ExecStart=/usr/bin/celery beat -A module_build_service.scheduler.celery_app --loglevel=info --pidfile /var/run/fedmsg/mbs-scheduler.pid -s /var/run/fedmsg/mbs-scheduler.db
 
 [Install]
